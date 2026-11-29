@@ -19,6 +19,8 @@ void bd_bank_cell(int bank,int p,int n,int v){if((unsigned)bank<=1)seq_bank_cell
 void bd_bank(int bank){seq_select(&s.clock,bank);}
 int bd_active(void){return s.clock.bank;}
 int bd_queued(void){return s.clock.queued;}
+void bd_fill_intensity(int v){seq_fill_intensity(&s.clock,v);}
+void bd_manual_fill(int v){seq_manual_fill(&s.clock,v);}
 void bd_swing(int v){seq_swing(&s.clock,v);}
 void bd_lfo(int slot,int lane,int shape,int sync,int rate,int depth){station_lfo(&s,slot,lane,shape,sync,rate,depth);}
 void bd_lfo_param(int slot,int param){station_lfo_param(&s,slot,param);}

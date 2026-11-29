@@ -32,6 +32,13 @@ void seq_select(Sequencer *s, int bank)
     else s->bank = bank;
 }
 
+void seq_fill_intensity(Sequencer *s, int intensity)
+{
+    s->fill_intensity = intensity < 0 ? 0 : intensity > 100 ? 100 : intensity;
+}
+
+void seq_manual_fill(Sequencer *s, int held) { s->manual_fill = !!held; }
+
 void seq_swing(Sequencer *s, int percent)
 {
     s->swing = percent < 50 ? 50 : percent > 75 ? 75 : percent;
@@ -74,6 +81,7 @@ void seq_start(Sequencer *s)
     s->current_step = 0;
     s->phase = 0;
     s->downbeat_pending = 1;
+    s->fill_bar = 0;
 }
 
 void seq_stop(Sequencer *s)
@@ -84,6 +92,7 @@ void seq_stop(Sequencer *s)
     s->current_step = -1;
     s->phase = 0;
     s->downbeat_pending = 0;
+    s->manual_fill = 0;
 }
 
 void seq_set_tempo(Sequencer *s, int bpm)
@@ -113,7 +122,7 @@ static unsigned step_units(const Sequencer *s)
 
 unsigned seq_span(Sequencer *s, unsigned max_frames, uint16_t *hits, uint16_t *accents)
 {
-    *hits = *accents = 0;
+    *hits = *accents = s->fill_hit = 0;
     if (!s->running || !max_frames) return max_frames;
     unsigned units = step_units(s);
     if (s->phase >= units || s->downbeat_pending) {
@@ -123,6 +132,7 @@ unsigned seq_span(Sequencer *s, unsigned max_frames, uint16_t *hits, uint16_t *a
             /* Carry any fractional overshoot into the new step. */
             s->phase -= units;
             s->current_step = (s->current_step + 1) % SEQ_STEPS;
+            if (!s->current_step) s->fill_bar = (s->fill_bar + 1u) & 3u;
         }
         if (!(s->current_step & 1)) s->pair_swing = s->swing;
         if (!initial && s->current_step == 0 && s->queued >= 0) {
@@ -148,6 +158,23 @@ unsigned seq_span(Sequencer *s, unsigned max_frames, uint16_t *hits, uint16_t *a
                     unsigned slot = j * (12 / div);
                     if (v % 3) s->subhits[slot] |= lane;
                     if (v % 3 == 2) s->subaccents[slot] |= lane;
+                }
+            }
+        }
+        /* Transient snare/high/mid/low overlay. It does not touch either
+         * bank or displace any programmed subdivision in the same lane. */
+        const unsigned intensity = s->manual_fill ? 100 : s->fill_bar == 3 ? s->fill_intensity : 0;
+        if (intensity && s->current_step >= 12) {
+            static const unsigned pads[] = {1, 5, 4, 3}; /* zero-based */
+            const unsigned slot = (unsigned)s->current_step - 12u;
+            uint16_t lane = (uint16_t)(1u << pads[slot]);
+            if (!slot || intensity >= slot * 25u - 10u) {
+                unsigned used = 0;
+                for (unsigned j = 0; j < 12; ++j) used |= s->subhits[j] & lane;
+                if (!used) {
+                    s->fill_hit = lane;
+                    s->fill_velocity = (slot == 0 ? 86u : 67u) + intensity / 5u;
+                    s->subhits[0] |= lane;
                 }
             }
         }

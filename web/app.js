@@ -19,7 +19,7 @@ const RETURN_DEFAULT=85;
 let patchStore,scratch,defaultSends,timer=0;
 const seed=()=>({banks:[patternValues(patterns[0]),patternValues(patterns[blank])],playBank:0,editBank:0,lfos:[lfoDefault(7),lfoDefault(9)],
   mutes:Array(11).fill(false),levels:Array(11).fill(100),pans:Array(11).fill(0),sends:defaultSends.map(s=>[...s]),returns:[RETURN_DEFAULT,RETURN_DEFAULT],
-  swing:50,bpm:130,dry:true,macros:[22,64,86,64],voices:names.map(()=>({recipe:0,edits:[]})),kit:0,loaded:[0,blank]});
+  fillIntensity:0,swing:50,bpm:130,dry:true,macros:[22,64,86,64],voices:names.map(()=>({recipe:0,edits:[]})),kit:0,loaded:[0,blank]});
 function setup(){
   const clean=seed();
   try{
@@ -31,6 +31,7 @@ function setup(){
     if(Array.isArray(k.banks))for(let b=0;b<2;b++)if(validRows(k.banks[b]))clean.banks[b]=k.banks[b];
     if(bounded(k.playBank,0,1))clean.playBank=k.playBank;
     if(bounded(k.editBank,0,1))clean.editBank=k.editBank;
+    if(bounded(k.fillIntensity,0,100))clean.fillIntensity=k.fillIntensity;
     if(bounded(k.swing,50,75))clean.swing=k.swing;
     if(Array.isArray(k.mutes)&&k.mutes.length===11&&k.mutes.every(v=>typeof v==="boolean"))clean.mutes=k.mutes;
     if(Array.isArray(k.lfos))for(let i=0;i<2;i++){
@@ -745,6 +746,22 @@ try{
   });
   swingKnob=knob({id:"swing",label:"Swing",min:50,max:75,value:state.swing,def:50,fmt:pct,onInput:v=>{state.swing=v;send("swing",{value:v});persist();},cls:"inline"});
   $("swing-slot").append(swingKnob);
+  const fillIntensity=$("fill-intensity"), manualFill=$("manual-fill"), fillPanel=$("fill-panel");
+  fillIntensity.value=state.fillIntensity;
+  function paintFill(){ $("fill-value").textContent=state.fillIntensity?state.fillIntensity+"%":"OFF"; }
+  paintFill();
+  fillIntensity.oninput=()=>{state.fillIntensity=+fillIntensity.value;paintFill();send("fill-intensity",{value:state.fillIntensity});persist();};
+  function holdFill(on){
+    manualFill.setAttribute("aria-pressed",String(on));
+    send("manual-fill",{value:on});
+  }
+  manualFill.onpointerdown=e=>{if(e.button!==0)return;manualFill.setPointerCapture(e.pointerId);holdFill(true);};
+  for(const event of ["pointerup","pointercancel","lostpointercapture","blur"])manualFill.addEventListener(event,()=>holdFill(false));
+  manualFill.onkeydown=e=>{if([" ","Enter"].includes(e.key)){e.preventDefault();e.stopPropagation();if(!e.repeat)holdFill(true);}};
+  manualFill.onkeyup=e=>{if([" ","Enter"].includes(e.key)){e.preventDefault();e.stopPropagation();holdFill(false);}};
+  fillPanel.ontoggle=()=>{if(!fillPanel.open)holdFill(false);};
+  window.addEventListener("blur",()=>holdFill(false));
+  $("play").addEventListener("click",()=>holdFill(false));
   ["Saturator","Compressor","Transient","Limiter"].forEach((name,i)=>{
     const fmt=v=>i===2?(v===64?"0%":((v>64?"+":"")+Math.round((v-64)/(v>=64?63:64)*100)+"%")):Math.round(v/127*100)+"%";
     const k=knob({id:"macro-"+i,label:name,min:0,max:127,value:state.macros[i],def:[22,64,86,64][i],fmt,onInput:v=>setMacro(i,v)});

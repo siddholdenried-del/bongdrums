@@ -268,6 +268,7 @@ void station_render(Station *s, float *left, float *right, unsigned n)
                                        &hits, &accents);
         for (unsigned pad = 0; hits; ++pad, hits >>= 1, accents >>= 1)
             if (hits & 1) station_trigger(s, (int)pad+1,
+                                          (s->clock.fill_hit & (1u << pad)) ? s->clock.fill_velocity * (1.0f/127.0f) :
                                           (accents & 1) ? STATION_ACCENT : STATION_VELOCITY);
         kit_render_active_lanes(&s->kit, s->samples, lanes, span);
         render_shaping(s, lanes, span);

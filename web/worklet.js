@@ -15,6 +15,8 @@ class BongDrums extends AudioWorkletProcessor{
         case "cell": x.bd_bank_cell(d.bank,d.pad,d.step,d.value);break;
         case "bank-rows": for(let p=0;p<11;p++)for(let n=0;n<16;n++)x.bd_bank_cell(d.bank,p+1,n,d.rows[p][n]);break;
         case "bank": x.bd_bank(d.bank);break;
+        case "fill-intensity": x.bd_fill_intensity(d.value);break;
+        case "manual-fill": x.bd_manual_fill(d.value);break;
         case "swing": x.bd_swing(d.value);break;
         case "lfo": lfo(x,d.slot,d.value);break;
         case "mute": x.bd_mute(d.pad,d.value);break;

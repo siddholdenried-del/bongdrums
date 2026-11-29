@@ -15,6 +15,9 @@ typedef struct {
     uint8_t subcells[2][SEQ_PADS][SEQ_STEPS];
     uint16_t subhits[12], subaccents[12];
     unsigned next_sub;
+    unsigned fill_bar, fill_intensity, manual_fill;
+    uint16_t fill_hit;
+    unsigned fill_velocity;
 } Sequencer;
 
 /* The caller owns transport and pattern state on the rendering thread.
@@ -26,6 +29,8 @@ void seq_start(Sequencer *seq);
 void seq_stop(Sequencer *seq);
 void seq_set_tempo(Sequencer *seq, int bpm);
 void seq_select(Sequencer *seq, int bank);
+void seq_fill_intensity(Sequencer *seq, int intensity);
+void seq_manual_fill(Sequencer *seq, int held);
 void seq_swing(Sequencer *seq, int percent);
 void seq_bank_cell(Sequencer *seq, int bank, int pad1, int step0, int state);
 void seq_cell(Sequencer *seq, int pad1, int step0, int state);

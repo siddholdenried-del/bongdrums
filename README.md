@@ -82,3 +82,15 @@ The browser release tests also pin the recipe IDs, edit slots and option
 values in `catalog-contract.json`. Extend the contract for new IDs and slots
 before releasing them. Do not reorder or replace existing entries just to
 make CI green: make an explicit saved-format migration first.
+
+### Transport fills
+
+On **SEQ**, open **FILL**. Auto intensity is off by default, including
+older projects. At a positive setting a snare can land on beat four of
+bars 4, 8, 12…; higher intensity introduces high, mid and low toms across
+that beat. The current swing applies. A/B changes retain the bar count.
+Stopping and restarting starts at bar one. Hold **Manual Fill** with
+pointer, touch, Space or Enter to use the full fill on beat four of any bar
+while held, in place of the automatic fill. Existing hits and substeps
+take priority in their own lanes; no pattern cells or downloadable pattern
+files are edited. Auto intensity is local to the instrument settings.

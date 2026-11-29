@@ -7,6 +7,7 @@ export function lfo(x,i,l){
   x.bd_lfo_param(i,l.lane?(l.param||0):0);
 }
 export function apply(x,s){
+  x.bd_fill_intensity(s.fillIntensity??0);
   x.bd_bank(s.playBank);x.bd_swing(s.swing);
   x.bd_tempo(s.bpm);x.bd_dry(s.dry?1:0);
   for(let k=0;k<4;k++)x.bd_macro(k,s.macros[k]);
